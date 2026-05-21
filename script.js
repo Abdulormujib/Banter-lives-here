@@ -1,81 +1,46 @@
-const currentChampions = [
-  { competition: "League", champion: "Denzel", year: 2025 },
-  { competition: "H2H", champion: "Krul Intensions", year: 2025 },
-  { competition: "Super Cup", champion: "Krul Intensions", year: 2025 },
-  { competition: "Championship Cup", champion: "Diogoaaal", year: 2025 },
-  { competition: "Empathy Cup", champion: "Jeshurun", year: 2026 },
-  { competition: "Banter Shield", champion: "Denzel", year: 2025 },
-  { competition: "Violence Cup", champion: "Bariga Boys", year: 2025 },
-];
-
-const trophyHistory = [
-  { year: 2026, competition: "Empathy Cup", winner: "Jeshurun" },
-  { year: 2025, competition: "League", winner: "Denzel" },
-  { year: 2025, competition: "H2H", winner: "Krul Intensions" },
-  { year: 2025, competition: "Super Cup", winner: "Krul Intensions" },
-  { year: 2025, competition: "Championship Cup", winner: "Diogoaaal" },
-  { year: 2025, competition: "Empathy Cup", winner: "Krul Intensions" },
-  { year: 2025, competition: "Banter Shield", winner: "Denzel" },
-  { year: 2025, competition: "Violence Cup", winner: "Bariga Boys" },
-  { year: 2024, competition: "League", winner: "Pique Blinders" },
-  { year: 2024, competition: "H2H", winner: "Pique Blinders" },
-  { year: 2024, competition: "Super Cup", winner: "_Pedro" },
-  { year: 2024, competition: "Championship Cup", winner: "_Pedro" },
-  { year: 2024, competition: "Empathy Cup", winner: "Oke-Afa Galacticos" },
-  { year: 2024, competition: "Banter Shield", winner: "Oke-Afa Galacticos" },
-  { year: 2024, competition: "Violence Cup", winner: "Bariga Boys" },
-  { year: 2023, competition: "League", winner: "Pique Blinders" },
-  { year: 2023, competition: "H2H", winner: "Beekay Nation" },
-  { year: 2023, competition: "Super Cup", winner: "_Pedro" },
-  { year: 2023, competition: "Championship Cup", winner: "Peak Kerkez" },
-  { year: 2023, competition: "Empathy Cup", winner: "_Pedro" },
-  { year: 2023, competition: "Banter Shield", winner: "Beekay Nation" },
-  { year: 2023, competition: "Violence Cup", winner: "SweetFantaDiallo" },
-  { year: 2022, competition: "League", winner: "Denzel" },
-  { year: 2022, competition: "H2H", winner: "switch FC" },
-  { year: 2022, competition: "Super Cup", winner: "winners fc" },
-  { year: 2022, competition: "Championship Cup", winner: "winners fc" },
-  { year: 2022, competition: "Empathy Cup", winner: "Bond FC" },
-  { year: 2022, competition: "Banter Shield", winner: "Denzel" },
-  { year: 2021, competition: "League", winner: "Underground" },
-  { year: 2021, competition: "H2H", winner: "Underground" },
-  { year: 2021, competition: "Super Cup", winner: "Denzel" },
-  { year: 2021, competition: "Championship Cup", winner: "Denzel" },
-  { year: 2021, competition: "Banter Shield", winner: "BloodOnZidanesFloor" },
-  { year: 2020, competition: "League", winner: "Bariga Boys" },
-];
-
-const managers = [
-  { rank: 1, manager: "Denzel", total: 6, lastYear: 2025 },
-  { rank: 2, manager: "_Pedro", total: 4, lastYear: 2024 },
-  { rank: 3, manager: "Bariga Boys", total: 3, lastYear: 2025 },
-  { rank: 3, manager: "Krul Intensions", total: 3, lastYear: 2025 },
-  { rank: 3, manager: "Pique Blinders", total: 3, lastYear: 2024 },
-  { rank: 6, manager: "Beekay Nation", total: 2, lastYear: 2023 },
-  { rank: 6, manager: "Oke-Afa Galacticos", total: 2, lastYear: 2024 },
-  { rank: 6, manager: "Underground", total: 2, lastYear: 2021 },
-  { rank: 6, manager: "winners fc", total: 2, lastYear: 2022 },
-  { rank: 10, manager: "BloodOnZidanesFloor", total: 1, lastYear: 2021 },
-  { rank: 10, manager: "Bond FC", total: 1, lastYear: 2022 },
-  { rank: 10, manager: "Diogoaaal", total: 1, lastYear: 2025 },
-  { rank: 10, manager: "Jeshurun", total: 1, lastYear: 2026 },
-  { rank: 10, manager: "Peak Kerkez", total: 1, lastYear: 2023 },
-  { rank: 10, manager: "SweetFantaDiallo", total: 1, lastYear: 2023 },
-  { rank: 10, manager: "switch FC", total: 1, lastYear: 2022 },
-];
-
-const competitions = [...new Set(trophyHistory.map((record) => record.competition))];
-let activeCompetition = competitions[0];
+let currentChampions = [];
+let trophyHistory = [];
+let managers = [];
+let competitions = [];
+let activeCompetition = "";
 
 function trophyWord(count) {
   return count === 1 ? "trophy" : "trophies";
+}
+
+function setStatus(message) {
+  const footerText = document.querySelector("footer p");
+  if (footerText) footerText.textContent = message;
+}
+
+async function loadTrophyData() {
+  try {
+    const response = await fetch("data.json", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`Could not load data.json (${response.status})`);
+    }
+    return response.json();
+  } catch (error) {
+    if (window.TROPHY_DATA) {
+      return window.TROPHY_DATA;
+    }
+    throw error;
+  }
+}
+
+function applyData(data) {
+  currentChampions = data.currentChampions || [];
+  trophyHistory = data.trophyHistory || [];
+  managers = data.managers || [];
+  competitions = [...new Set(trophyHistory.map((record) => record.competition))];
+  activeCompetition = competitions[0] || "";
 }
 
 function renderStats() {
   document.querySelector("#totalTrophies").textContent = trophyHistory.length;
   document.querySelector("#managerCount").textContent = managers.length;
   document.querySelector("#competitionCount").textContent = competitions.length;
-  document.querySelector("#topManager").textContent = managers[0].manager;
+  document.querySelector("#topManager").textContent = managers[0]?.manager || "-";
 }
 
 function renderCurrentChampions() {
@@ -146,10 +111,16 @@ function renderCompetitionTabs() {
 }
 
 function renderCompetitionPanel() {
+  const panel = document.querySelector("#competitionPanel");
+  if (!activeCompetition) {
+    panel.innerHTML = "";
+    return;
+  }
+
   const records = trophyHistory.filter((record) => record.competition === activeCompetition);
   const latest = records[0];
 
-  document.querySelector("#competitionPanel").innerHTML = `
+  panel.innerHTML = `
     <article class="competition-card">
       <h3>${activeCompetition}</h3>
       <p>Current holder: ${latest.winner} (${latest.year})</p>
@@ -202,7 +173,7 @@ function renderHistory() {
     .join("");
 }
 
-function init() {
+function renderAll() {
   renderStats();
   renderCurrentChampions();
   renderHallOfFame();
@@ -210,6 +181,18 @@ function init() {
   renderCompetitionPanel();
   renderYearFilter();
   renderHistory();
+}
+
+async function init() {
+  try {
+    const data = await loadTrophyData();
+    applyData(data);
+    renderAll();
+    setStatus(`Built from ${data.sourceWorkbook || "the trophy cabinet workbook"}. Last updated ${data.lastUpdated || "recently"}.`);
+  } catch (error) {
+    setStatus("Could not load data.json. On GitHub Pages this should work automatically after the file is uploaded.");
+    console.error(error);
+  }
 
   document.querySelector("#searchInput").addEventListener("input", renderHistory);
   document.querySelector("#yearFilter").addEventListener("change", renderHistory);
